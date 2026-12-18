@@ -14,21 +14,15 @@
 # limitations under the License.
 # ==============================================================================
 
-# sklearnex can help you debug your applications by printing messages on it's invocation
-# to allow you to see if stock of accelerated version was used.
-# By setting sklearnex logger level to "INFO" you would enable this verbose mode
 import logging
 
-logging.getLogger("sklearnex").setLevel(logging.INFO)
-
-# Calling scikit-learn patch - this would enable acceleration on all enabled algorithms
-from sklearnex import patch_sklearn
-
-patch_sklearn()
-
-# Remaining non modified scikit-learn code
 from sklearn.datasets import make_blobs
+from sklearn.metrics import v_measure_score
 from sklearn.preprocessing import StandardScaler
+
+from sklearnex.cluster import DBSCAN
+
+logger = logging.getLogger("sklearnex")
 
 centers = [[1, 1], [-1, -1], [1, -1]]
 X, labels_true = make_blobs(
@@ -37,9 +31,8 @@ X, labels_true = make_blobs(
 
 X = StandardScaler().fit_transform(X)
 
-from sklearn.cluster import DBSCAN
-from sklearn.metrics import v_measure_score
-
+logger.setLevel(logging.INFO)
+print("Supported DBSCAN configuration", flush=True)
 db = DBSCAN(eps=0.3, min_samples=10).fit(X)
 labels = db.labels_
 
@@ -51,3 +44,11 @@ v_measure = v_measure_score(labels_true, labels)
 print("Estimated number of clusters: %d" % n_clusters_)
 print("Estimated number of noise points: %d" % n_noise_)
 print("Estimated V-measure score: %f" % v_measure)
+
+# DEBUG logs the failed checks for this call.
+logger.setLevel(logging.DEBUG)
+print("DBSCAN with ball_tree and manhattan", flush=True)
+fallback = DBSCAN(eps=0.3, min_samples=10, algorithm="ball_tree", metric="manhattan").fit(
+    X
+)
+print(f"Fallback V-measure score: {v_measure_score(labels_true, fallback.labels_):.3f}")

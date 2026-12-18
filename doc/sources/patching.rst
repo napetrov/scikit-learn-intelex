@@ -90,13 +90,19 @@ To undo the patch (also called *unpatching*) means to return the ``sklearn`` mod
 implementation from |sklearn|, replacing patched estimators from the |sklearnex| with their stock
 |sklearn| analogs.
 
-In order for changes to take effect, you must reimport the ``sklearn`` module(s) afterwards:
+To use the restored class, import it again or retrieve it from the module.
+Earlier imports and existing instances continue to use the classes they already reference.
 
 .. code-block:: python
 
   sklearnex.unpatch_sklearn()
   # Re-import scikit-learn algorithms after the unpatch
   from sklearn.cluster import KMeans
+
+The :download:`selective patching example <../../examples/sklearnex/patch_sklearn.py>`
+shows how to find the qualified name with :func:`sklearnex.get_patch_names` and
+use :func:`sklearnex.sklearn_is_patched` for the current module binding and
+:func:`sklearnex.is_patched_instance` for an existing object.
 
 Example
 -------
@@ -203,6 +209,10 @@ API Reference
 .. autofunction:: sklearnex.patch_sklearn
 
 .. autofunction:: sklearnex.unpatch_sklearn
+
+.. autofunction:: sklearnex.get_patch_names
+
+   Return the qualified names of the available patches.
 
 .. autofunction:: sklearnex.sklearn_is_patched
 

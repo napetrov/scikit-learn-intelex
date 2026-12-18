@@ -39,9 +39,8 @@ Alternatively, get |sklearnex| logger and set its logging level in the Python co
      logger = logging.getLogger('sklearnex')
      logger.setLevel(logging.INFO)
 
-During the calls that use Intel-optimized scikit-learn, you will receive additional print statements
-that indicate which implementation is being called.
-These print statements are only available for :ref:`supported algorithms <sklearn_algorithms>`.
+At ``INFO`` level, the log shows which implementation ran for each supported call.
+Use ``DEBUG`` to see the checks that triggered fallback.
 
 For example, for DBSCAN you get one of these print statements depending on which implementation is used::
 
@@ -50,3 +49,13 @@ For example, for DBSCAN you get one of these print statements depending on which
 ::
 
     INFO:sklearnex: sklearn.cluster.DBSCAN.fit: fallback to original Scikit-learn
+
+The :download:`verbose mode example <../../examples/sklearnex/verbose_mode.py>`
+compares two :class:`sklearn.cluster.DBSCAN` configurations and reports their
+clustering scores. The ``DEBUG`` log shows the failed algorithm and metric checks.
+
+The :download:`classification pipeline example <../../examples/sklearnex/verify_acceleration.py>`
+compares the scikit-learn and |sklearnex| random forests on the same train and test
+split. The |sklearnex| pipeline trains with dense data and predicts on dense and
+sparse representations of the same test data. Read the logs for the backend
+used by each operation.
